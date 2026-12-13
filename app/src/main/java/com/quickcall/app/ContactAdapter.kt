@@ -41,6 +41,9 @@ class ContactAdapter(
             onFavoriteChanged()
         }
 
+        // সারিতে চাপলে পুরো মেনু (SMS, এডিট, কপি…)
+        v.setOnClickListener { QuickMenu.show(activity, c.number, c) }
+
         v.findViewById<ImageView>(R.id.btn_phone).setOnClickListener {
             Actions.run(activity, Actions.PHONE, c.number, -1L)
         }
