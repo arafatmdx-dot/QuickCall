@@ -20,7 +20,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), QuickMenu.Host {
 
     companion object {
         const val EXTRA_FOCUS_SEARCH = "focus_search"
@@ -79,6 +79,9 @@ class MainActivity : Activity() {
         if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), REQ_PERMS)
     }
 
+    /** কিছু মুছে ফেলার পর তালিকা আবার লোড */
+    override fun reload() = loadData()
+
     override fun onResume() {
         super.onResume()
         loadData()
@@ -130,8 +133,28 @@ class MainActivity : Activity() {
                 else -> R.string.app_name
             }
         )
+        updateSubtitle()
         if (t != TAB_CONTACTS) hideKeyboard()
         if (t == TAB_RECENTS) refreshRecents()
+    }
+
+    /** উপরে ছোট লেখা: কতগুলো কন্টাক্ট / কল */
+    private fun updateSubtitle() {
+        val sub = findViewById<TextView>(R.id.subtitle)
+        sub.text = when (tab) {
+            TAB_CONTACTS -> if (loaded.contacts.isEmpty()) "" else getString(R.string.n_contacts, loaded.contacts.size)
+            TAB_RECENTS -> if (calls.isEmpty()) "" else getString(R.string.n_calls, calls.sumOf { it.count })
+            else -> getString(R.string.dial_hint)
+        }
+        sub.visibility = if (sub.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** গত ২৪ ঘণ্টার মিসড কল সংখ্যা কল লগ ট্যাবে দেখায় */
+    private fun updateMissedBadge() {
+        val since = System.currentTimeMillis() - 24L * 60 * 60 * 1000
+        val missed = calls.filter { it.kind == CallEntry.MISSED && it.date >= since }.sumOf { it.count }
+        findViewById<TextView>(R.id.tab_recents_text).text =
+            if (missed > 0) getString(R.string.tab_recents_missed, missed) else getString(R.string.tab_recents)
     }
 
     private fun styleTab(iconId: Int, textId: Int, on: Boolean) {
@@ -176,6 +199,8 @@ class MainActivity : Activity() {
                 refreshList()
                 refreshRecents()
                 refreshDialMatches()
+                updateSubtitle()
+                updateMissedBadge()
                 CallWidgetProvider.refresh(this)
             }
         }.start()
@@ -220,6 +245,7 @@ class MainActivity : Activity() {
             findViewById<TextView>(R.id.chip_out),
             findViewById<TextView>(R.id.chip_in)
         )
+        findViewById<View>(R.id.chip_clear).setOnClickListener { QuickMenu.clearCallLog(this) }
         val filters = intArrayOf(CallEntry.ALL, CallEntry.MISSED, CallEntry.OUTGOING, CallEntry.INCOMING)
         chips.forEachIndexed { i, chip ->
             chip.setOnClickListener {
@@ -356,8 +382,8 @@ class MainActivity : Activity() {
         dialSave.visibility = if (n.length >= 3 && !saved) View.VISIBLE else View.GONE
 
         val wa = match?.hasWhatsApp == true
-        dialWaCall.setBackgroundResource(if (wa) R.drawable.btn_wa_bg else R.drawable.btn_off_bg)
-        dialWaMsg.setBackgroundResource(if (n.isNotEmpty()) R.drawable.btn_wa_bg else R.drawable.btn_off_bg)
+        Avatar.waButton(dialWaCall, findViewById(R.id.dial_wa_call_badge), wa)
+        Avatar.waButton(dialWaMsg, findViewById(R.id.dial_wa_msg_badge), n.isNotEmpty())
         refreshDialMatches()
     }
 
