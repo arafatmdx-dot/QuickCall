@@ -13,6 +13,8 @@ data class CallEntry(
     val date: Long,
     val duration: Long,
     val count: Int = 1,
+    /** কল লগের আসল row-গুলোর _ID (মুছে ফেলার জন্য) */
+    val ids: List<Long> = emptyList(),
 ) {
     val kind: Int
         get() = when (type) {
@@ -40,6 +42,7 @@ object CallLogRepo {
             context.contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
                 arrayOf(
+                    CallLog.Calls._ID,
                     CallLog.Calls.NUMBER,
                     CallLog.Calls.CACHED_NAME,
                     CallLog.Calls.TYPE,
@@ -51,8 +54,13 @@ object CallLogRepo {
                 "${CallLog.Calls.DATE} DESC"
             )?.use { c ->
                 while (c.moveToNext() && raw.size < limit) {
-                    val number = c.getString(0) ?: ""
-                    raw.add(CallEntry(number, c.getString(1), c.getInt(2), c.getLong(3), c.getLong(4)))
+                    val number = c.getString(1) ?: ""
+                    raw.add(
+                        CallEntry(
+                            number, c.getString(2), c.getInt(3), c.getLong(4), c.getLong(5),
+                            ids = listOf(c.getLong(0))
+                        )
+                    )
                 }
             }
         } catch (_: Exception) {
@@ -67,7 +75,7 @@ object CallLogRepo {
                 ContactRepo.numberKey(last.number) != null &&
                 ContactRepo.numberKey(last.number) == ContactRepo.numberKey(e.number)
             ) {
-                out[out.size - 1] = last.copy(count = last.count + 1)
+                out[out.size - 1] = last.copy(count = last.count + 1, ids = last.ids + e.ids)
             } else {
                 out.add(e)
             }
