@@ -33,9 +33,34 @@ object ContactRepo {
         return if (digits.length >= 7) digits.takeLast(10) else null
     }
 
-    fun load(context: Context): List<Contact> {
+    /** সব কন্টাক্ট + নম্বর দিয়ে খোঁজার টেবিল (কল লগ আর ডায়াল প্যাডের জন্য) */
+    class Loaded(
+        val contacts: List<Contact>,
+        /** নম্বরের চাবি → কন্টাক্ট (কন্টাক্টের সব নম্বর ধরে) */
+        val byNumber: Map<String, Contact>,
+        val waCallByNumber: Map<String, Long>,
+        val waChatByNumber: Map<String, Long>,
+    ) {
+        /** এই নম্বরের কন্টাক্ট; না থাকলে WhatsApp-এর তথ্য দিয়ে একটা নামহীন কন্টাক্ট */
+        fun lookup(number: String): Contact? {
+            val key = ContactRepo.numberKey(number) ?: return null
+            byNumber[key]?.let { return it }
+            val call = waCallByNumber[key]
+            val chat = waChatByNumber[key]
+            if (call == null && chat == null) return null
+            return Contact(-1L, number, number, call, chat)
+        }
+
+        companion object {
+            val EMPTY = Loaded(emptyList(), emptyMap(), emptyMap(), emptyMap())
+        }
+    }
+
+    fun load(context: Context): List<Contact> = loadAll(context).contacts
+
+    fun loadAll(context: Context): Loaded {
         if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-            return emptyList()
+            return Loaded.EMPTY
         }
         val cr = context.contentResolver
 
@@ -68,6 +93,7 @@ object ContactRepo {
         }
 
         val result = LinkedHashMap<Long, Contact>()
+        val keysOfContact = HashMap<Long, MutableList<String>>()
         cr.query(
             Phone.CONTENT_URI,
             arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.IS_SUPER_PRIMARY),
@@ -81,6 +107,7 @@ object ContactRepo {
                 val number = c.getString(2) ?: continue
                 val isPrimary = c.getInt(3) == 1
                 val key = numberKey(number)
+                if (key != null) keysOfContact.getOrPut(contactId) { ArrayList() }.add(key)
 
                 val old = result[contactId]
                 // এই নম্বরে বা একই কন্টাক্টে WhatsApp আছে কি না
@@ -97,6 +124,11 @@ object ContactRepo {
                 result[contactId] = Contact(contactId, name, keepNumber, call, chat)
             }
         }
-        return result.values.toList()
+        val byNumber = HashMap<String, Contact>()
+        for ((id, keys) in keysOfContact) {
+            val contact = result[id] ?: continue
+            for (k in keys) byNumber.putIfAbsent(k, contact)
+        }
+        return Loaded(result.values.toList(), byNumber, callByNumber, chatByNumber)
     }
 }
