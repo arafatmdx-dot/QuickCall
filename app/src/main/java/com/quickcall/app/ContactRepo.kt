@@ -9,10 +9,29 @@ import android.provider.ContactsContract.Data
 /**
  * ফোনের কন্টাক্ট পড়ে। WhatsApp নিজেই প্রতিটা কন্টাক্টে নিজের কিছু row যোগ করে রাখে,
  * সেগুলো দেখে বোঝা যায় কার WhatsApp আছে, আর সেখান থেকে সরাসরি কল/চ্যাট খোলা যায়।
+ *
+ * দুইভাবে মেলাই:
+ *  1) একই কন্টাক্টের (CONTACT_ID) সাথে WhatsApp row জোড়া থাকলে।
+ *  2) জোড়া না থাকলেও (ফোন অনেক সময় WhatsApp-এর কন্টাক্টকে আলাদা রেখে দেয়)
+ *     WhatsApp row-এর নম্বর (8801XXXXXXXXX@s.whatsapp.net) আর কন্টাক্টের নম্বরের
+ *     শেষ ১০ ডিজিট মিললে।
+ * সাধারণ WhatsApp আর WhatsApp Business দুটোই ধরা হয়।
  */
 object ContactRepo {
     const val WA_CALL_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.voip.call"
     const val WA_CHAT_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.profile"
+    const val WAB_CALL_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.w4b.voip.call"
+    const val WAB_CHAT_MIME = "vnd.android.cursor.item/vnd.com.whatsapp.w4b.profile"
+
+    private val CALL_MIMES = setOf(WA_CALL_MIME, WAB_CALL_MIME)
+    private val ALL_MIMES = arrayOf(WA_CALL_MIME, WA_CHAT_MIME, WAB_CALL_MIME, WAB_CHAT_MIME)
+
+    /** নম্বর মেলানোর চাবি: শুধু ডিজিট, শেষ ১০টা (01712345678, +8801712345678 দুটোই একই চাবি) */
+    fun numberKey(raw: String?): String? {
+        if (raw == null) return null
+        val digits = raw.substringBefore('@').filter { it.isDigit() }
+        return if (digits.length >= 7) digits.takeLast(10) else null
+    }
 
     fun load(context: Context): List<Contact> {
         if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
@@ -20,20 +39,31 @@ object ContactRepo {
         }
         val cr = context.contentResolver
 
-        val waCall = HashMap<Long, Long>()
-        val waChat = HashMap<Long, Long>()
+        val callByContact = HashMap<Long, Long>()
+        val chatByContact = HashMap<Long, Long>()
+        val callByNumber = HashMap<String, Long>()
+        val chatByNumber = HashMap<String, Long>()
+
         cr.query(
             Data.CONTENT_URI,
-            arrayOf(Data._ID, Data.CONTACT_ID, Data.MIMETYPE),
-            "${Data.MIMETYPE} IN (?, ?)",
-            arrayOf(WA_CALL_MIME, WA_CHAT_MIME),
+            arrayOf(Data._ID, Data.CONTACT_ID, Data.MIMETYPE, Data.DATA1, Data.DATA3),
+            "${Data.MIMETYPE} IN (?, ?, ?, ?)",
+            ALL_MIMES,
             null
         )?.use { c ->
             while (c.moveToNext()) {
                 val dataId = c.getLong(0)
                 val contactId = c.getLong(1)
-                if (c.getString(2) == WA_CALL_MIME) waCall.putIfAbsent(contactId, dataId)
-                else waChat.putIfAbsent(contactId, dataId)
+                val isCall = c.getString(2) in CALL_MIMES
+                // DATA1 সাধারণত "8801XXXXXXXXX@s.whatsapp.net"; না থাকলে DATA3-এ নম্বর লেখা থাকে
+                val key = numberKey(c.getString(3)) ?: numberKey(c.getString(4))
+                if (isCall) {
+                    callByContact.putIfAbsent(contactId, dataId)
+                    if (key != null) callByNumber.putIfAbsent(key, dataId)
+                } else {
+                    chatByContact.putIfAbsent(contactId, dataId)
+                    if (key != null) chatByNumber.putIfAbsent(key, dataId)
+                }
             }
         }
 
@@ -50,10 +80,21 @@ object ContactRepo {
                 val name = c.getString(1) ?: continue
                 val number = c.getString(2) ?: continue
                 val isPrimary = c.getInt(3) == 1
-                // একই মানুষের একাধিক নম্বর থাকলে প্রথমটা (বা ডিফল্ট নম্বরটা) রাখি
-                if (contactId !in result || isPrimary) {
-                    result[contactId] = Contact(contactId, name, number, waCall[contactId], waChat[contactId])
+                val key = numberKey(number)
+
+                val old = result[contactId]
+                // এই নম্বরে বা একই কন্টাক্টে WhatsApp আছে কি না
+                val call = callByContact[contactId] ?: key?.let { callByNumber[it] } ?: old?.waCallId
+                val chat = chatByContact[contactId] ?: key?.let { chatByNumber[it] } ?: old?.waChatId
+
+                // একই মানুষের একাধিক নম্বর থাকলে: ডিফল্ট নম্বর, নইলে যে নম্বরে WhatsApp আছে, নইলে প্রথমটা
+                val keepNumber = when {
+                    old == null -> number
+                    isPrimary -> number
+                    !old.hasWhatsApp && key != null && (callByNumber[key] != null || chatByNumber[key] != null) -> number
+                    else -> old.number
                 }
+                result[contactId] = Contact(contactId, name, keepNumber, call, chat)
             }
         }
         return result.values.toList()
