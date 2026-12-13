@@ -30,7 +30,7 @@ class ContactAdapter(
         val v = convertView ?: LayoutInflater.from(activity).inflate(R.layout.item_contact, parent, false)
         val c = items[position]
 
-        v.findViewById<TextView>(R.id.initial).text = c.initial
+        Avatar.apply(v.findViewById(R.id.initial), c.name)
         v.findViewById<TextView>(R.id.name).text = c.name
         v.findViewById<TextView>(R.id.number).text = c.number
 
@@ -41,24 +41,24 @@ class ContactAdapter(
             onFavoriteChanged()
         }
 
-        // সারিতে চাপলে পুরো মেনু (SMS, এডিট, কপি…)
+        // সারিতে চাপলে পুরো মেনু (SMS, এডিট, ডিলিট, কপি…)
         v.setOnClickListener { QuickMenu.show(activity, c.number, c) }
 
         v.findViewById<ImageView>(R.id.btn_phone).setOnClickListener {
             Actions.run(activity, Actions.PHONE, c.number, -1L)
         }
-        setupWhatsApp(v.findViewById(R.id.btn_wa_call), c.hasWhatsApp) {
+        setupWhatsApp(v, R.id.btn_wa_call, R.id.btn_wa_call_badge, c.hasWhatsApp) {
             Actions.run(activity, Actions.WA_CALL, c.number, c.waCallId ?: -1L)
         }
-        setupWhatsApp(v.findViewById(R.id.btn_wa_msg), c.hasWhatsApp) {
+        setupWhatsApp(v, R.id.btn_wa_msg, R.id.btn_wa_msg_badge, c.hasWhatsApp) {
             Actions.run(activity, Actions.WA_CHAT, c.number, c.waChatId ?: -1L)
         }
         return v
     }
 
-    private fun setupWhatsApp(view: ImageView, enabled: Boolean, action: () -> Unit) {
-        view.setBackgroundResource(if (enabled) R.drawable.btn_wa_bg else R.drawable.btn_off_bg)
-        view.isEnabled = enabled
-        view.setOnClickListener(if (enabled) View.OnClickListener { action() } else null)
+    private fun setupWhatsApp(row: View, buttonId: Int, badgeId: Int, enabled: Boolean, action: () -> Unit) {
+        val button = row.findViewById<ImageView>(buttonId)
+        Avatar.waButton(button, row.findViewById(badgeId), enabled)
+        button.setOnClickListener(if (enabled) View.OnClickListener { action() } else null)
     }
 }
