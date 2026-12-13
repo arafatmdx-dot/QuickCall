@@ -16,6 +16,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      # একই সাইনিং কী সবসময় ব্যবহার হবে, যাতে নতুন APK পুরোনোটার উপরে ইনস্টল হয়
+      - name: Reuse the same debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: quickcall-debug-keystore-v1
       - name: Build debug APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
