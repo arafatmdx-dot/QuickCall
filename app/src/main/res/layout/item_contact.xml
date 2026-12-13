@@ -2,29 +2,29 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
     android:descendantFocusability="blocksDescendants"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="72dp"
     android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="8dp">
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="10dp">
 
     <TextView
         android:id="@+id/initial"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="@drawable/avatar_bg"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
         android:gravity="center"
-        android:textColor="@color/phone_blue"
-        android:textSize="18sp"
+        android:textColor="#FFFFFF"
+        android:textSize="19sp"
         android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="14dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -33,6 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:singleLine="true"
             android:textColor="@color/text_main"
             android:textSize="16sp" />
@@ -41,6 +42,8 @@
             android:id="@+id/number"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
             android:singleLine="true"
             android:textColor="@color/text_sub"
             android:textSize="13sp" />
@@ -48,39 +51,82 @@
 
     <ImageView
         android:id="@+id/star"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:contentDescription="@string/cd_star"
         android:padding="6dp"
         android:src="@drawable/ic_star_off" />
 
     <ImageView
         android:id="@+id/btn_phone"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="8dp"
         android:background="@drawable/btn_phone_bg"
         android:contentDescription="@string/cd_phone"
-        android:padding="10dp"
+        android:elevation="2dp"
+        android:padding="11dp"
         android:src="@drawable/ic_phone" />
 
-    <ImageView
-        android:id="@+id/btn_wa_call"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/btn_wa_bg"
-        android:contentDescription="@string/cd_wa_call"
-        android:padding="10dp"
-        android:src="@drawable/ic_phone" />
+    <FrameLayout
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="6dp">
 
-    <ImageView
-        android:id="@+id/btn_wa_msg"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/btn_wa_bg"
-        android:contentDescription="@string/cd_wa_msg"
-        android:padding="10dp"
-        android:src="@drawable/ic_chat" />
+        <ImageView
+            android:id="@+id/btn_wa_call"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_gravity="top|start"
+            android:background="@drawable/btn_wa_bg"
+            android:contentDescription="@string/cd_wa_call"
+            android:elevation="2dp"
+            android:padding="11dp"
+            android:src="@drawable/ic_phone" />
+
+        <TextView
+            android:id="@+id/btn_wa_call_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/wa_badge_bg"
+            android:elevation="3dp"
+            android:paddingStart="3dp"
+            android:paddingEnd="3dp"
+            android:text="WA"
+            android:textColor="@color/wa_dark"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="6dp">
+
+        <ImageView
+            android:id="@+id/btn_wa_msg"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_gravity="top|start"
+            android:background="@drawable/btn_wa_bg"
+            android:contentDescription="@string/cd_wa_msg"
+            android:elevation="2dp"
+            android:padding="11dp"
+            android:src="@drawable/ic_chat" />
+
+        <TextView
+            android:id="@+id/btn_wa_msg_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/wa_badge_bg"
+            android:elevation="3dp"
+            android:paddingStart="3dp"
+            android:paddingEnd="3dp"
+            android:text="WA"
+            android:textColor="@color/wa_dark"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+    </FrameLayout>
 </LinearLayout>
