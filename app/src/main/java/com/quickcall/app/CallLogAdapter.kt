@@ -59,15 +59,14 @@ class CallLogAdapter(private val activity: Activity) : BaseAdapter() {
         if (saved || !e.cachedName.isNullOrBlank()) sub.append(" · ").append(e.number)
         v.findViewById<TextView>(R.id.c_sub).text = sub
 
-        v.setOnClickListener { if (e.number.isNotBlank()) QuickMenu.show(activity, e.number, contact) }
+        v.setOnClickListener { if (e.number.isNotBlank()) QuickMenu.show(activity, e.number, contact, e.ids) }
 
         val phone = v.findViewById<ImageView>(R.id.c_phone)
         phone.setOnClickListener { if (e.number.isNotBlank()) Actions.run(activity, Actions.PHONE, e.number, -1L) }
 
         val waCall = v.findViewById<ImageView>(R.id.c_wa_call)
         val hasWa = contact?.hasWhatsApp == true
-        waCall.setBackgroundResource(if (hasWa) R.drawable.btn_wa_bg else R.drawable.btn_off_bg)
-        waCall.isEnabled = hasWa
+        Avatar.waButton(waCall, v.findViewById(R.id.c_wa_call_badge), hasWa)
         waCall.setOnClickListener(
             if (hasWa) View.OnClickListener {
                 Actions.run(activity, Actions.WA_CALL, e.number, contact!!.waCallId ?: -1L)
