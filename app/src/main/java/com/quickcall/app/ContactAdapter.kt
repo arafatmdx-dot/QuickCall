@@ -44,7 +44,7 @@ class ContactAdapter(
         v.findViewById<ImageView>(R.id.btn_phone).setOnClickListener {
             Actions.run(activity, Actions.PHONE, c.number, -1L)
         }
-        setupWhatsApp(v.findViewById(R.id.btn_wa_call), c.waCallId != null) {
+        setupWhatsApp(v.findViewById(R.id.btn_wa_call), c.hasWhatsApp) {
             Actions.run(activity, Actions.WA_CALL, c.number, c.waCallId ?: -1L)
         }
         setupWhatsApp(v.findViewById(R.id.btn_wa_msg), c.hasWhatsApp) {
