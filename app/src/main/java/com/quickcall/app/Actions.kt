@@ -40,7 +40,12 @@ object Actions {
     private fun openWhatsApp(activity: Activity, dataId: Long, mime: String, number: String, isCall: Boolean) {
         if (dataId > 0) {
             val uri = Uri.withAppendedPath(ContactsContract.Data.CONTENT_URI, dataId.toString())
-            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
+            // row-টার আসল mimetype নিই (WhatsApp Business হলে আলাদা)
+            val realMime = try {
+                activity.contentResolver.query(uri, arrayOf(ContactsContract.Data.MIMETYPE), null, null, null)
+                    ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            } catch (_: Exception) { null } ?: mime
+            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, realMime)
             try {
                 activity.startActivity(intent)
                 return
