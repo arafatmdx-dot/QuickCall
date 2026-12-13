@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">এক-ট্যাপ কল</string>
+    <string name="search_hint">নাম বা নম্বর লিখুন…</string>
+    <string name="legend">নীল 📞 = সিম কল  ·  সবুজ 📞 = WhatsApp কল  ·  সবুজ 💬 = WhatsApp মেসেজ  ·  ⭐ = উইজেটে দেখাবে</string>
+    <string name="add_widget">উইজেট যোগ</string>
+    <string name="add_widget_manual">হোম স্ক্রিনে খালি জায়গায় চেপে ধরে Widgets থেকে "এক-ট্যাপ কল" যোগ করুন।</string>
+    <string name="loading">কন্টাক্ট লোড হচ্ছে…</string>
+    <string name="no_result">কোনো কন্টাক্ট পাওয়া যায়নি</string>
+    <string name="need_permission">কন্টাক্ট দেখার অনুমতি দরকার। Settings › Apps › এক-ট্যাপ কল › Permissions থেকে Contacts চালু করুন।</string>
+    <string name="action_failed">খোলা গেল না</string>
+    <string name="wa_call_fallback">এই নম্বরে WhatsApp কল পাওয়া যায়নি, চ্যাট খুলছি</string>
+    <string name="widget_title">⭐ প্রিয় কন্টাক্ট</string>
+    <string name="widget_empty">অ্যাপ খুলে কন্টাক্টের পাশে ⭐ চাপুন, তারা এখানে দেখাবে</string>
+    <string name="widget_description">প্রিয় কন্টাক্টদের সিম কল, WhatsApp কল ও মেসেজ এক জায়গায়</string>
+    <string name="cd_phone">সিম দিয়ে কল</string>
+    <string name="cd_wa_call">WhatsApp কল</string>
+    <string name="cd_wa_msg">WhatsApp মেসেজ</string>
+    <string name="cd_star">প্রিয়</string>
+    <string name="cd_search">খুঁজুন</string>
+    <string name="cd_refresh">রিফ্রেশ</string>
+</resources>

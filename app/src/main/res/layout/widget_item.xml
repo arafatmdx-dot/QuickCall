@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="6dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="5dp">
+
+    <TextView
+        android:id="@+id/w_initial"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@drawable/avatar_bg"
+        android:gravity="center"
+        android:textColor="@color/phone_blue"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/w_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/text_main"
+        android:textSize="15sp" />
+
+    <ImageView
+        android:id="@+id/w_phone"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/btn_phone_bg"
+        android:contentDescription="@string/cd_phone"
+        android:padding="9dp"
+        android:src="@drawable/ic_phone" />
+
+    <ImageView
+        android:id="@+id/w_wa_call"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/btn_wa_bg"
+        android:contentDescription="@string/cd_wa_call"
+        android:padding="9dp"
+        android:src="@drawable/ic_phone" />
+
+    <ImageView
+        android:id="@+id/w_wa_msg"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/btn_wa_bg"
+        android:contentDescription="@string/cd_wa_msg"
+        android:padding="9dp"
+        android:src="@drawable/ic_chat" />
+</LinearLayout>

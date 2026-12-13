@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="phone_blue">#1E88E5</color>
+    <color name="wa_green">#25D366</color>
+    <color name="wa_dark">#128C7E</color>
+    <color name="off_grey">#E0E0E0</color>
+    <color name="text_main">#212121</color>
+    <color name="text_sub">#757575</color>
+    <color name="avatar_bg">#E3F2FD</color>
+    <color name="page_bg">#FAFAFA</color>
+</resources>
