@@ -8,4 +8,6 @@
     <color name="text_sub">#757575</color>
     <color name="avatar_bg">#E3F2FD</color>
     <color name="page_bg">#FAFAFA</color>
+    <color name="missed_red">#E53935</color>
+    <color name="tab_off">#9E9E9E</color>
 </resources>
