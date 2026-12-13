@@ -23,4 +23,14 @@ object Favorites {
             .apply()
         return nowFavorite
     }
+
+    fun remove(context: Context, id: Long) {
+        val set = get(context).toMutableSet()
+        if (set.remove(id)) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putStringSet(KEY, set.map { it.toString() }.toSet())
+                .apply()
+        }
+    }
 }
