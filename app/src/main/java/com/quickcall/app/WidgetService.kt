@@ -32,9 +32,9 @@ private class Factory(private val context: Context) : RemoteViewsService.RemoteV
 
         rv.setOnClickFillInIntent(R.id.w_phone, fill(Actions.PHONE, c, -1L))
 
-        if (c.waCallId != null) {
+        if (c.hasWhatsApp) {
             rv.setInt(R.id.w_wa_call, "setBackgroundResource", R.drawable.btn_wa_bg)
-            rv.setOnClickFillInIntent(R.id.w_wa_call, fill(Actions.WA_CALL, c, c.waCallId))
+            rv.setOnClickFillInIntent(R.id.w_wa_call, fill(Actions.WA_CALL, c, c.waCallId ?: -1L))
         } else {
             rv.setInt(R.id.w_wa_call, "setBackgroundResource", R.drawable.btn_off_bg)
         }
