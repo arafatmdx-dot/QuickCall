@@ -46,4 +46,20 @@
     <string name="m_share">📤 নম্বর শেয়ার</string>
     <string name="copied">নম্বর কপি হয়েছে</string>
     <string name="enter_number">আগে নম্বর লিখুন</string>
+    <string name="m_delete_call">🗑️ এই কলটা লগ থেকে মুছুন</string>
+    <string name="m_delete_all_calls">🗑️ এই নম্বরের সব কল মুছুন</string>
+    <string name="m_delete_contact">🗑️ কন্টাক্ট ডিলিট করুন</string>
+    <string name="allow_then_retry">অনুমতি দিয়ে আবার চেষ্টা করুন</string>
+    <string name="delete">মুছে ফেলুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="deleted">মুছে ফেলা হয়েছে</string>
+    <string name="confirm_delete_contact">\"%1$s\" কন্টাক্টটা ফোন থেকে স্থায়ীভাবে মুছে যাবে। নিশ্চিত?</string>
+    <string name="confirm_delete_call">এই কলটা কল লগ থেকে মুছে যাবে। নিশ্চিত?</string>
+    <string name="confirm_delete_all_calls">এই নম্বরের সব কল কল লগ থেকে মুছে যাবে। নিশ্চিত?</string>
+    <string name="confirm_clear_log">পুরো কল লগ মুছে যাবে, আর ফেরত আনা যাবে না। নিশ্চিত?</string>
+    <string name="clear_log">🗑️ সব মুছুন</string>
+    <string name="n_contacts">%1$d টি কন্টাক্ট</string>
+    <string name="n_calls">%1$d টি কল</string>
+    <string name="dial_hint">নম্বর বা নামের অক্ষর টাইপ করুন</string>
+    <string name="tab_recents_missed">কল লগ (%1$d)</string>
 </resources>
