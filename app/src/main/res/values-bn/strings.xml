@@ -98,4 +98,16 @@
     <string name="system_block_list">ফোনের নিজস্ব ব্লক তালিকা খুলুন</string>
     <string name="s_other">অন্যান্য</string>
     <string name="version">ভার্সন %1$s</string>
+    <!-- সিম আর কন্টাক্টের উৎস -->
+    <string name="choose_sim">%1$s — কোন সিম দিয়ে কল করবেন?</string>
+    <string name="s_sim">কল করার সিম</string>
+    <string name="sim_ask">প্রতিবার জিজ্ঞেস করুন</string>
+    <string name="sim_single">একটাই সিম পাওয়া গেছে, কল সেটা দিয়েই যাবে।</string>
+    <string name="sim_need_permission">সিম চেনার অনুমতি দিতে এখানে চাপুন (Phone অনুমতি)</string>
+    <string name="s_contacts_show">কোন কন্টাক্ট দেখাবে</string>
+    <string name="contacts_show_hint">যেখানে সেভ করা কন্টাক্ট দেখাতে চান:</string>
+    <string name="acc_phone">ফোন</string>
+    <string name="account_row">%1$s (%2$d)</string>
+    <string name="sync_settings">অ্যাকাউন্ট সিঙ্ক (Google ইত্যাদি)</string>
+    <string name="open_contacts_app">ফোনের Contacts অ্যাপ (ইমপোর্ট / এক্সপোর্ট)</string>
 </resources>
