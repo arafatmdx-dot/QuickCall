@@ -15,6 +15,19 @@ android {
         versionName = "3.0"
     }
 
+    // GitHub-এ বিল্ডের সময় সবসময় একই কী দিয়ে সই, যাতে নতুন APK পুরোনোটার উপরে ইনস্টল হয়
+    signingConfigs {
+        getByName("debug") {
+            val ks = System.getenv("QC_KEYSTORE")
+            if (ks != null && file(ks).exists()) {
+                storeFile = file(ks)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
