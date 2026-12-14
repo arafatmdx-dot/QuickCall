@@ -20,10 +20,18 @@ jobs:
       - name: Reuse the same debug signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: quickcall-debug-keystore-v1
+          path: ~/qc-keystore
+          key: quickcall-keystore-v2
+      - name: Create the signing key once
+        run: |
+          if [ ! -f ~/qc-keystore/debug.keystore ]; then
+            mkdir -p ~/qc-keystore
+            keytool -genkeypair -keystore ~/qc-keystore/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          fi
       - name: Build debug APK
         run: gradle assembleDebug
+        env:
+          QC_KEYSTORE: /home/runner/qc-keystore/debug.keystore
       - uses: actions/upload-artifact@v4
         with:
           name: QuickCall-apk
