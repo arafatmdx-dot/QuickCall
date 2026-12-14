@@ -36,8 +36,10 @@ class CallLogAdapter(private val activity: Activity) : BaseAdapter() {
             !e.cachedName.isNullOrBlank() -> e.cachedName
             else -> e.number
         }
+        Avatar.bind(v.findViewById(R.id.c_initial), v.findViewById(R.id.c_photo), title ?: "", contact?.photo)
         val nameView = v.findViewById<TextView>(R.id.c_name)
-        nameView.text = if (e.count > 1) "$title (${e.count})" else title
+        val shown = if (e.count > 1) "$title (${e.count})" else title
+        nameView.text = if (Blocklist.isBlocked(activity, e.number)) "🚫 $shown" else shown
         nameView.setTextColor(
             activity.getColor(if (e.kind == CallEntry.MISSED) R.color.missed_red else R.color.text_main)
         )
@@ -45,7 +47,7 @@ class CallLogAdapter(private val activity: Activity) : BaseAdapter() {
         val (icon, color, label) = when (e.kind) {
             CallEntry.MISSED -> Triple(R.drawable.ic_call_missed, R.color.missed_red, R.string.t_missed)
             CallEntry.OUTGOING -> Triple(R.drawable.ic_call_made, R.color.phone_blue, R.string.t_outgoing)
-            else -> Triple(R.drawable.ic_call_received, R.color.wa_dark, R.string.t_incoming)
+            else -> Triple(R.drawable.ic_call_received, R.color.tab_on, R.string.t_incoming)
         }
         val typeIcon = v.findViewById<ImageView>(R.id.c_type)
         typeIcon.setImageResource(icon)
@@ -59,7 +61,12 @@ class CallLogAdapter(private val activity: Activity) : BaseAdapter() {
         if (saved || !e.cachedName.isNullOrBlank()) sub.append(" · ").append(e.number)
         v.findViewById<TextView>(R.id.c_sub).text = sub
 
-        v.setOnClickListener { if (e.number.isNotBlank()) QuickMenu.show(activity, e.number, contact, e.ids) }
+        // চাপলে নম্বরের পাতা (পুরো কল হিস্ট্রি), চেপে ধরলে মেনু (মুছে ফেলা, ব্লক…)
+        v.setOnClickListener { if (e.number.isNotBlank()) ContactActivity.open(activity, e.number) }
+        v.setOnLongClickListener {
+            if (e.number.isNotBlank()) QuickMenu.show(activity, e.number, contact, e.ids)
+            true
+        }
 
         val phone = v.findViewById<ImageView>(R.id.c_phone)
         phone.setOnClickListener { if (e.number.isNotBlank()) Actions.run(activity, Actions.PHONE, e.number, -1L) }

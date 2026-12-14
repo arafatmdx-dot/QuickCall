@@ -30,8 +30,17 @@ class ContactAdapter(
         val v = convertView ?: LayoutInflater.from(activity).inflate(R.layout.item_contact, parent, false)
         val c = items[position]
 
-        Avatar.apply(v.findViewById(R.id.initial), c.name)
-        v.findViewById<TextView>(R.id.name).text = c.name
+        Avatar.bind(v.findViewById(R.id.initial), v.findViewById(R.id.photo), c.name, c.photo)
+        val blocked = Blocklist.isBlocked(activity, c.number)
+        v.findViewById<TextView>(R.id.name).text = if (blocked) "🚫 ${c.name}" else c.name
+
+        // ছবির উপরের কল বাটন: WhatsApp থাকলে WhatsApp কল, না হলে সিম কল
+        val avatarCall = v.findViewById<ImageView>(R.id.avatar_call)
+        Avatar.callBadge(avatarCall, c.hasWhatsApp)
+        v.findViewById<View>(R.id.avatar).setOnClickListener {
+            if (c.hasWhatsApp) Actions.run(activity, Actions.WA_CALL, c.number, c.waCallId ?: -1L)
+            else Actions.run(activity, Actions.PHONE, c.number, -1L)
+        }
         v.findViewById<TextView>(R.id.number).text = c.number
 
         val star = v.findViewById<ImageView>(R.id.star)
@@ -41,8 +50,9 @@ class ContactAdapter(
             onFavoriteChanged()
         }
 
-        // সারিতে চাপলে পুরো মেনু (SMS, এডিট, ডিলিট, কপি…)
-        v.setOnClickListener { QuickMenu.show(activity, c.number, c) }
+        // সারিতে চাপলে কন্টাক্টের পাতা (কল হিস্ট্রি সহ), চেপে ধরলে পুরো মেনু
+        v.setOnClickListener { ContactActivity.open(activity, c.number) }
+        v.setOnLongClickListener { QuickMenu.show(activity, c.number, c); true }
 
         v.findViewById<ImageView>(R.id.btn_phone).setOnClickListener {
             Actions.run(activity, Actions.PHONE, c.number, -1L)

@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.Editable
@@ -37,7 +39,6 @@ class MainActivity : Activity(), QuickMenu.Host {
 
     private lateinit var recentAdapter: CallLogAdapter
     private lateinit var recentStatus: TextView
-    private lateinit var chips: List<TextView>
 
     private lateinit var dialNumber: TextView
     private lateinit var dialAdapter: ContactAdapter
@@ -47,12 +48,18 @@ class MainActivity : Activity(), QuickMenu.Host {
 
     private var loaded: ContactRepo.Loaded = ContactRepo.Loaded.EMPTY
     private var calls: List<CallEntry> = emptyList()
-    private var callFilter = CallEntry.ALL
+    private var sig = ""
     private var tab = TAB_CONTACTS
     private val digits = StringBuilder()
 
+    /** ভাষা আর ডার্ক/লাইট মোড বসানো */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Prefs.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sig = Prefs.signature(this)
         setContentView(R.layout.activity_main)
 
         setupContacts()
@@ -63,6 +70,9 @@ class MainActivity : Activity(), QuickMenu.Host {
         findViewById<View>(R.id.tab_recents).setOnClickListener { showTab(TAB_RECENTS) }
         findViewById<View>(R.id.tab_dial).setOnClickListener { showTab(TAB_DIAL) }
         findViewById<Button>(R.id.btn_add_widget).setOnClickListener { pinWidget() }
+        findViewById<View>(R.id.btn_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
 
         showTab(TAB_CONTACTS)
 
@@ -74,7 +84,9 @@ class MainActivity : Activity(), QuickMenu.Host {
         val missing = arrayOf(
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.CALL_PHONE,
-            Manifest.permission.READ_CALL_LOG
+            Manifest.permission.READ_CALL_LOG,
+            // একই "Contacts" অনুমতির অংশ, আলাদা প্রশ্ন আসে না (ব্লক/ডিলিটের জন্য)
+            Manifest.permission.WRITE_CONTACTS
         ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), REQ_PERMS)
     }
@@ -84,6 +96,11 @@ class MainActivity : Activity(), QuickMenu.Host {
 
     override fun onResume() {
         super.onResume()
+        // সেটিংসে ভাষা/থিম বদলালে স্ক্রিন নতুন করে বানাই
+        if (sig != Prefs.signature(this)) {
+            recreate()
+            return
+        }
         loadData()
     }
 
@@ -158,7 +175,7 @@ class MainActivity : Activity(), QuickMenu.Host {
     }
 
     private fun styleTab(iconId: Int, textId: Int, on: Boolean) {
-        val color = getColor(if (on) R.color.wa_dark else R.color.tab_off)
+        val color = getColor(if (on) R.color.tab_on else R.color.tab_off)
         findViewById<ImageView>(iconId).setColorFilter(color)
         findViewById<TextView>(textId).setTextColor(color)
     }
@@ -193,6 +210,7 @@ class MainActivity : Activity(), QuickMenu.Host {
         Thread {
             val l = ContactRepo.loadAll(applicationContext)
             val c = CallLogRepo.load(applicationContext)
+            Blocklist.sync(applicationContext)
             runOnUiThread {
                 loaded = l
                 calls = c
@@ -238,37 +256,15 @@ class MainActivity : Activity(), QuickMenu.Host {
         recentStatus = findViewById(R.id.status_recents)
         recentAdapter = CallLogAdapter(this)
         findViewById<ListView>(R.id.recent_list).adapter = recentAdapter
-
-        chips = listOf(
-            findViewById<TextView>(R.id.chip_all),
-            findViewById<TextView>(R.id.chip_missed),
-            findViewById<TextView>(R.id.chip_out),
-            findViewById<TextView>(R.id.chip_in)
-        )
-        findViewById<View>(R.id.chip_clear).setOnClickListener { QuickMenu.clearCallLog(this) }
-        val filters = intArrayOf(CallEntry.ALL, CallEntry.MISSED, CallEntry.OUTGOING, CallEntry.INCOMING)
-        chips.forEachIndexed { i, chip ->
-            chip.setOnClickListener {
-                callFilter = filters[i]
-                refreshRecents()
-            }
-        }
     }
 
+    /** মিসড, ডায়াল, রিসিভ সব এক তালিকায়; প্রতিটার পাশে ছোট চিহ্ন */
     private fun refreshRecents() {
-        val filters = intArrayOf(CallEntry.ALL, CallEntry.MISSED, CallEntry.OUTGOING, CallEntry.INCOMING)
-        chips.forEachIndexed { i, chip ->
-            val on = filters[i] == callFilter
-            chip.setBackgroundResource(if (on) R.drawable.chip_on else R.drawable.chip_off)
-            chip.setTextColor(if (on) 0xFFFFFFFF.toInt() else getColor(R.color.text_main))
-        }
-
-        val list = if (callFilter == CallEntry.ALL) calls else calls.filter { it.kind == callFilter }
-        recentAdapter.submit(list, loaded)
+        recentAdapter.submit(calls, loaded)
 
         val msg = when {
             !CallLogRepo.hasPermission(this) -> getString(R.string.need_call_log)
-            list.isEmpty() -> getString(R.string.no_calls)
+            calls.isEmpty() -> getString(R.string.no_calls)
             else -> null
         }
         recentStatus.text = msg ?: ""

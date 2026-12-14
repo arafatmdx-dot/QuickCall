@@ -56,6 +56,10 @@ object ContactRepo {
         }
     }
 
+    /** শেষবার লোড করা তালিকা (অন্য স্ক্রিন দ্রুত খোলার জন্য) */
+    @Volatile
+    var cache: Loaded = Loaded.EMPTY
+
     fun load(context: Context): List<Contact> = loadAll(context).contacts
 
     fun loadAll(context: Context): Loaded {
@@ -96,7 +100,7 @@ object ContactRepo {
         val keysOfContact = HashMap<Long, MutableList<String>>()
         cr.query(
             Phone.CONTENT_URI,
-            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.IS_SUPER_PRIMARY),
+            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.IS_SUPER_PRIMARY, Phone.PHOTO_THUMBNAIL_URI),
             null,
             null,
             "${Phone.DISPLAY_NAME_PRIMARY} COLLATE LOCALIZED ASC"
@@ -106,6 +110,7 @@ object ContactRepo {
                 val name = c.getString(1) ?: continue
                 val number = c.getString(2) ?: continue
                 val isPrimary = c.getInt(3) == 1
+                val photo = c.getString(4)
                 val key = numberKey(number)
                 if (key != null) keysOfContact.getOrPut(contactId) { ArrayList() }.add(key)
 
@@ -121,7 +126,7 @@ object ContactRepo {
                     !old.hasWhatsApp && key != null && (callByNumber[key] != null || chatByNumber[key] != null) -> number
                     else -> old.number
                 }
-                result[contactId] = Contact(contactId, name, keepNumber, call, chat)
+                result[contactId] = Contact(contactId, name, keepNumber, call, chat, photo ?: old?.photo)
             }
         }
         val byNumber = HashMap<String, Contact>()
@@ -129,6 +134,8 @@ object ContactRepo {
             val contact = result[id] ?: continue
             for (k in keys) byNumber.putIfAbsent(k, contact)
         }
-        return Loaded(result.values.toList(), byNumber, callByNumber, chatByNumber)
+        val loaded = Loaded(result.values.toList(), byNumber, callByNumber, chatByNumber)
+        cache = loaded
+        return loaded
     }
 }

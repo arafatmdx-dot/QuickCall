@@ -33,6 +33,7 @@ object QuickMenu {
         }
 
         add(R.string.m_sim_call) { Actions.run(activity, Actions.PHONE, number, -1L) }
+        if (activity !is ContactActivity) add(R.string.m_history) { ContactActivity.open(activity, number) }
         if (wa) {
             add(R.string.m_wa_call) { Actions.run(activity, Actions.WA_CALL, number, contact!!.waCallId ?: -1L) }
             add(R.string.m_wa_msg) { Actions.run(activity, Actions.WA_CHAT, number, contact!!.waChatId ?: -1L) }
@@ -48,6 +49,11 @@ object QuickMenu {
         }
         add(R.string.m_copy) { copy(activity, number) }
         add(R.string.m_share) { share(activity, if (saved) "${contact!!.name}: $number" else number) }
+        val blocked = Blocklist.isBlocked(activity, number)
+        add(if (blocked) R.string.m_unblock else R.string.m_block) {
+            Blocklist.toggle(activity, number)
+            (activity as? Host)?.reload()
+        }
         if (callIds.isNotEmpty()) {
             add(R.string.m_delete_call) { deleteCalls(activity, callIds, null) }
             add(R.string.m_delete_all_calls) { deleteCalls(activity, emptyList(), number) }
