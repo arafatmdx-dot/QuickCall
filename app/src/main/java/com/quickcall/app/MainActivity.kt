@@ -86,7 +86,9 @@ class MainActivity : Activity(), QuickMenu.Host {
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CALL_LOG,
             // একই "Contacts" অনুমতির অংশ, আলাদা প্রশ্ন আসে না (ব্লক/ডিলিটের জন্য)
-            Manifest.permission.WRITE_CONTACTS
+            Manifest.permission.WRITE_CONTACTS,
+            // "Phone" অনুমতির অংশ: ডুয়াল সিমে কোন সিম দিয়ে কল যাবে
+            Manifest.permission.READ_PHONE_STATE
         ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), REQ_PERMS)
     }

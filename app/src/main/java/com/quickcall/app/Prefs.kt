@@ -42,6 +42,28 @@ object Prefs {
         sp(context).edit().putInt(KEY_THEME, theme).commit()
     }
 
+    // ---------- কল করার সিম ----------
+    private const val KEY_SIM = "call_sim"
+
+    /** null = প্রতিবার জিজ্ঞেস করবে */
+    fun callSim(context: Context): String? = sp(context).getString(KEY_SIM, null)
+
+    fun setCallSim(context: Context, id: String?) {
+        sp(context).edit().putString(KEY_SIM, id).apply()
+    }
+
+    // ---------- কোন অ্যাকাউন্টের কন্টাক্ট দেখাবে ----------
+    private const val KEY_HIDDEN_ACC = "hidden_accounts"
+
+    fun hiddenAccounts(context: Context): Set<String> =
+        sp(context).getStringSet(KEY_HIDDEN_ACC, emptySet())?.toSet() ?: emptySet()
+
+    fun setAccountShown(context: Context, key: String, shown: Boolean) {
+        val set = hiddenAccounts(context).toMutableSet()
+        if (shown) set.remove(key) else set.add(key)
+        sp(context).edit().putStringSet(KEY_HIDDEN_ACC, set).apply()
+    }
+
     /** কোন সেটিং দিয়ে স্ক্রিন বানানো হয়েছিল; বদলালে স্ক্রিন নতুন করে বানাতে হবে */
     fun signature(context: Context) = lang(context) + theme(context)
 

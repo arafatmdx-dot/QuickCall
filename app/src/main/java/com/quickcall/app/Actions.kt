@@ -18,23 +18,32 @@ object Actions {
     const val WA_CALL = 2
     const val WA_CHAT = 3
 
-    fun run(activity: Activity, type: Int, number: String, dataId: Long) {
+    /** onDone: কাজ শেষ হলে (সিম বাছাইয়ের প্রশ্ন বন্ধ হলে) ডাকা হয় — উইজেটের অদৃশ্য স্ক্রিন বন্ধ করতে */
+    fun run(activity: Activity, type: Int, number: String, dataId: Long, onDone: (() -> Unit)? = null) {
+        var waiting = false
         try {
             when (type) {
-                PHONE -> phoneCall(activity, number)
+                PHONE -> { waiting = phoneCall(activity, number, onDone) }
                 WA_CALL -> openWhatsApp(activity, dataId, ContactRepo.WA_CALL_MIME, number, isCall = true)
                 WA_CHAT -> openWhatsApp(activity, dataId, ContactRepo.WA_CHAT_MIME, number, isCall = false)
             }
         } catch (e: Exception) {
             Toast.makeText(activity, activity.getString(R.string.action_failed), Toast.LENGTH_SHORT).show()
         }
+        if (!waiting) onDone?.invoke()
     }
 
-    private fun phoneCall(activity: Activity, number: String) {
+    /** true = সিম বাছাইয়ের প্রশ্ন খোলা আছে */
+    private fun phoneCall(activity: Activity, number: String, onDone: (() -> Unit)?): Boolean {
         val uri = Uri.fromParts("tel", number, null)
         val canCall = activity.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
-        // অনুমতি থাকলে সরাসরি কল, না থাকলে ডায়ালারে নম্বর বসিয়ে দেয়
-        activity.startActivity(Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, uri))
+        if (!canCall) {
+            // অনুমতি না থাকলে ডায়ালারে নম্বর বসিয়ে দেয়
+            activity.startActivity(Intent(Intent.ACTION_DIAL, uri))
+            return false
+        }
+        // দুই সিম থাকলে কোনটা দিয়ে কল যাবে (সেটিংস অনুযায়ী বা জিজ্ঞেস করে)
+        return Sims.callWithChoice(activity, uri, onDone)
     }
 
     private fun openWhatsApp(activity: Activity, dataId: Long, mime: String, number: String, isCall: Boolean) {

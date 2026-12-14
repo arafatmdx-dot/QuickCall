@@ -96,11 +96,19 @@ object ContactRepo {
             }
         }
 
+        // সেটিংসে যেসব অ্যাকাউন্ট (SIM, Google…) লুকানো, তাদের কন্টাক্ট তালিকায় দেখাই না
+        val rawAccount = ContactAccounts.rawContactAccounts(context)
+        val hidden = Prefs.hiddenAccounts(context)
+        val visibleIds = HashSet<Long>()
+
         val result = LinkedHashMap<Long, Contact>()
         val keysOfContact = HashMap<Long, MutableList<String>>()
         cr.query(
             Phone.CONTENT_URI,
-            arrayOf(Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.IS_SUPER_PRIMARY, Phone.PHOTO_THUMBNAIL_URI),
+            arrayOf(
+                Phone.CONTACT_ID, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.IS_SUPER_PRIMARY,
+                Phone.PHOTO_THUMBNAIL_URI, Phone.RAW_CONTACT_ID
+            ),
             null,
             null,
             "${Phone.DISPLAY_NAME_PRIMARY} COLLATE LOCALIZED ASC"
@@ -111,6 +119,8 @@ object ContactRepo {
                 val number = c.getString(2) ?: continue
                 val isPrimary = c.getInt(3) == 1
                 val photo = c.getString(4)
+                val account = rawAccount[c.getLong(5)] ?: ContactAccounts.PHONE_KEY
+                if (account !in hidden) visibleIds.add(contactId)
                 val key = numberKey(number)
                 if (key != null) keysOfContact.getOrPut(contactId) { ArrayList() }.add(key)
 
@@ -134,7 +144,9 @@ object ContactRepo {
             val contact = result[id] ?: continue
             for (k in keys) byNumber.putIfAbsent(k, contact)
         }
-        val loaded = Loaded(result.values.toList(), byNumber, callByNumber, chatByNumber)
+        // কল লগে নাম দেখানোর জন্য byNumber-এ সবাই থাকে, তালিকায় শুধু দৃশ্যমানরা
+        val visible = if (hidden.isEmpty()) result.values.toList() else result.values.filter { it.id in visibleIds }
+        val loaded = Loaded(visible, byNumber, callByNumber, chatByNumber)
         cache = loaded
         return loaded
     }
