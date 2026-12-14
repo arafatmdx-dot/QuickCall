@@ -11,8 +11,8 @@ android {
         applicationId = "com.quickcall.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "4.0"
+        versionCode = 5
+        versionName = "4.1"
     }
 
     // GitHub-এ বিল্ডের সময় সবসময় একই কী দিয়ে সই, যাতে নতুন APK পুরোনোটার উপরে ইনস্টল হয়
