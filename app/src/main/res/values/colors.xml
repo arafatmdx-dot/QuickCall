@@ -10,4 +10,11 @@
     <color name="page_bg">#FAFAFA</color>
     <color name="missed_red">#E53935</color>
     <color name="tab_off">#9E9E9E</color>
+    <!-- লাইট/ডার্ক মোডে বদলায় (ডার্কের মান values-night-এ) -->
+    <color name="top_bar">#128C7E</color>
+    <color name="tab_on">#128C7E</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="section_bg">#F1F3F4</color>
+    <color name="divider">#F0F0F0</color>
+    <color name="stroke">#DADCE0</color>
 </resources>
