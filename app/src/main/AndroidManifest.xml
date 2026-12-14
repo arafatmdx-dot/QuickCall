@@ -28,6 +28,25 @@
             </intent-filter>
         </activity>
 
+        <!-- কন্টাক্ট/নম্বরের পাতা: কল হিস্ট্রি, ব্লক ইত্যাদি -->
+        <activity
+            android:name=".ContactActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
+        <!-- ব্লক করা নম্বরের কল বাজার আগেই কেটে দেয় (Android 10+) -->
+        <service
+            android:name=".BlockScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
         <!-- উইজেটের বাটন চাপলে এই অদৃশ্য স্ক্রিন কল/WhatsApp চালু করে বন্ধ হয়ে যায় -->
         <activity
             android:name=".ActionActivity"
