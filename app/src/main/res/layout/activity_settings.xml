@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/top_bar"
+        android:elevation="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="16dp">
+
+        <ImageView
+            android:id="@+id/btn_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/dial_key_bg"
+            android:contentDescription="@string/cd_back"
+            android:padding="12dp"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/settings"
+            android:textColor="#FFFFFF"
+            android:textSize="19sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <!-- ভাষা -->
+            <TextView style="@style/SettingsHeader" android:text="@string/s_language" />
+
+            <RadioGroup
+                android:id="@+id/rg_lang"
+                style="@style/SettingsCard">
+
+                <RadioButton
+                    android:id="@+id/rb_lang_bn"
+                    style="@style/SettingsRadio"
+                    android:text="@string/lang_bn" />
+
+                <RadioButton
+                    android:id="@+id/rb_lang_en"
+                    style="@style/SettingsRadio"
+                    android:text="@string/lang_en" />
+            </RadioGroup>
+
+            <!-- থিম -->
+            <TextView style="@style/SettingsHeader" android:text="@string/s_theme" />
+
+            <RadioGroup
+                android:id="@+id/rg_theme"
+                style="@style/SettingsCard">
+
+                <RadioButton
+                    android:id="@+id/rb_theme_system"
+                    style="@style/SettingsRadio"
+                    android:text="@string/theme_system" />
+
+                <RadioButton
+                    android:id="@+id/rb_theme_light"
+                    style="@style/SettingsRadio"
+                    android:text="@string/theme_light" />
+
+                <RadioButton
+                    android:id="@+id/rb_theme_dark"
+                    style="@style/SettingsRadio"
+                    android:text="@string/theme_dark" />
+            </RadioGroup>
+
+            <!-- ব্লক করা নম্বর -->
+            <TextView style="@style/SettingsHeader" android:text="@string/s_blocked" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <TextView
+                    android:id="@+id/block_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="4dp"
+                    android:textColor="@color/text_sub"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btn_allow_blocking"
+                    style="@style/SettingsRow"
+                    android:text="@string/allow_blocking"
+                    android:textColor="@color/phone_blue" />
+
+                <TextView
+                    android:id="@+id/btn_block_add"
+                    style="@style/SettingsRow"
+                    android:drawableStart="@drawable/ic_block"
+                    android:drawablePadding="14dp"
+                    android:drawableTint="@color/missed_red"
+                    android:text="@string/block_add" />
+
+                <LinearLayout
+                    android:id="@+id/blocked_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/blocked_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:text="@string/block_empty"
+                    android:textColor="@color/text_sub"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btn_system_block"
+                    style="@style/SettingsRow"
+                    android:text="@string/system_block_list"
+                    android:textColor="@color/phone_blue" />
+            </LinearLayout>
+
+            <!-- অন্যান্য -->
+            <TextView style="@style/SettingsHeader" android:text="@string/s_other" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <TextView
+                    android:id="@+id/btn_clear_log"
+                    style="@style/SettingsRow"
+                    android:text="@string/clear_log"
+                    android:textColor="@color/missed_red" />
+
+                <TextView
+                    android:id="@+id/version"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:textColor="@color/text_sub"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

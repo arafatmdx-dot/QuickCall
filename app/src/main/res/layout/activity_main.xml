@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/wa_dark"
+        android:background="@color/top_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -56,6 +56,16 @@
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="13sp" />
+
+        <ImageView
+            android:id="@+id/btn_settings"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/dial_key_bg"
+            android:contentDescription="@string/settings"
+            android:padding="10dp"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
     <FrameLayout
@@ -119,7 +129,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:divider="#F0F0F0"
+                android:divider="@color/divider"
                 android:dividerHeight="1px" />
         </LinearLayout>
 
@@ -131,28 +141,6 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/chips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="8dp"
-                    android:paddingBottom="10dp">
-
-                    <TextView android:id="@+id/chip_all" style="@style/Chip" android:text="@string/f_all" />
-                    <TextView android:id="@+id/chip_missed" style="@style/Chip" android:text="@string/f_missed" />
-                    <TextView android:id="@+id/chip_out" style="@style/Chip" android:text="@string/f_outgoing" />
-                    <TextView android:id="@+id/chip_in" style="@style/Chip" android:text="@string/f_incoming" />
-                    <TextView android:id="@+id/chip_clear" style="@style/Chip" android:text="@string/clear_log" android:textColor="@color/missed_red" />
-                </LinearLayout>
-            </HorizontalScrollView>
 
             <TextView
                 android:id="@+id/status_recents"
@@ -168,7 +156,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:divider="#F0F0F0"
+                android:divider="@color/divider"
                 android:dividerHeight="1px" />
         </LinearLayout>
 
@@ -185,7 +173,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:divider="#F0F0F0"
+                android:divider="@color/divider"
                 android:dividerHeight="1px" />
 
             <TextView
@@ -208,7 +196,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#FFFFFF"
+                android:background="@color/card_bg"
                 android:elevation="6dp"
                 android:orientation="vertical"
                 android:paddingBottom="8dp">
@@ -337,7 +325,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="#FFFFFF"
+        android:background="@color/card_bg"
         android:elevation="8dp"
         android:orientation="horizontal">
 
