@@ -87,6 +87,62 @@
                     android:text="@string/theme_dark" />
             </RadioGroup>
 
+            <!-- কল করার সিম -->
+            <TextView style="@style/SettingsHeader" android:text="@string/s_sim" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <RadioGroup
+                    android:id="@+id/rg_sim"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/sim_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:textColor="@color/text_sub"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- কোন কন্টাক্ট দেখাবে -->
+            <TextView style="@style/SettingsHeader" android:text="@string/s_contacts_show" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/contacts_show_hint"
+                    android:textColor="@color/text_sub"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/account_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/btn_sync"
+                    style="@style/SettingsRow"
+                    android:text="@string/sync_settings"
+                    android:textColor="@color/phone_blue" />
+
+                <TextView
+                    android:id="@+id/btn_contacts_app"
+                    style="@style/SettingsRow"
+                    android:text="@string/open_contacts_app"
+                    android:textColor="@color/phone_blue" />
+            </LinearLayout>
+
             <!-- ব্লক করা নম্বর -->
             <TextView style="@style/SettingsHeader" android:text="@string/s_blocked" />
 
