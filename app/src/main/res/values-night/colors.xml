@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ডার্ক মোডের রং -->
+    <color name="off_grey">#3A3F44</color>
+    <color name="text_main">#E9EDEF</color>
+    <color name="text_sub">#9AA4AB</color>
+    <color name="avatar_bg">#233138</color>
+    <color name="page_bg">#111B21</color>
+    <color name="missed_red">#F15C6D</color>
+    <color name="tab_off">#8696A0</color>
+    <color name="top_bar">#1F2C34</color>
+    <color name="tab_on">#25D366</color>
+    <color name="card_bg">#1F2C34</color>
+    <color name="section_bg">#182229</color>
+    <color name="divider">#222D34</color>
+    <color name="stroke">#2F3B43</color>
+</resources>
